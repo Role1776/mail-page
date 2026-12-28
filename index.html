@@ -12,13 +12,15 @@ body { font: 17px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 0 auto; p
 a, button { display: block; box-sizing: border-box; width: 100%; padding: 14px; margin: 0 0 12px; border-radius: 10px;
   font: inherit; text-align: center; cursor: pointer; }
 a { background: #1769aa; color: #fff; text-decoration: none; font-weight: 600; }
-button { background: none; color: inherit; border: 1px solid #8888; }
+button, a.second { background: none; color: inherit; border: 1px solid #8888; font-weight: 400; }
+[hidden] { display: none; }
 #text { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 24px; }
 </style>
 </head>
 <body>
 <div id="ready" hidden>
   <a id="open">Открыть письмо</a>
+  <a id="gmail" class="second" target="_blank" rel="noopener" hidden>Открыть в Gmail</a>
   <button id="copy">Скопировать текст</button>
   <div id="text"></div>
 </div>
@@ -33,6 +35,10 @@ try {
   const url = "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) +
     "&body=" + encodeURIComponent(body.replace(/\r?\n/g, "\r\n"));
   document.getElementById("open").href = url;
+  // On a phone this address does not fill the email, so only computers see it.
+  document.getElementById("gmail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) +
+    "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) show("gmail");
   document.getElementById("text").textContent = to + "\n" + subject + "\n\n" + body;
   document.getElementById("copy").onclick = async e => {
     await navigator.clipboard.writeText(body);
