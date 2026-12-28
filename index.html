@@ -22,6 +22,7 @@ button, a.second { background: none; color: inherit; border: 1px solid #8888; fo
   <a id="open">Открыть письмо</a>
   <a id="gmail" class="second" target="_blank" rel="noopener" hidden>Открыть в Gmail</a>
   <button id="copy">Скопировать текст</button>
+  <button id="address">Скопировать адрес</button>
   <div id="text"></div>
 </div>
 <p id="empty" hidden>Здесь нет письма. Откройте страницу кнопкой из бота.</p>
@@ -40,10 +41,11 @@ try {
     "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) show("gmail");
   document.getElementById("text").textContent = to + "\n" + subject + "\n\n" + body;
-  document.getElementById("copy").onclick = async e => {
-    await navigator.clipboard.writeText(body);
-    e.target.textContent = "Скопировано";
-  };
+  for (const [id, value] of [["copy", body], ["address", to]])
+    document.getElementById(id).onclick = async e => {
+      await navigator.clipboard.writeText(value);
+      e.target.textContent = "Скопировано";
+    };
   show("ready");
 } catch { show("empty"); }
 </script>
