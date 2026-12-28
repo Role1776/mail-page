@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Письмо</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 17px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 24px 16px; }
+a, button { display: block; box-sizing: border-box; width: 100%; padding: 14px; margin: 0 0 12px; border-radius: 10px;
+  font: inherit; text-align: center; cursor: pointer; }
+a { background: #1769aa; color: #fff; text-decoration: none; font-weight: 600; }
+button { background: none; color: inherit; border: 1px solid #8888; }
+#text { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div id="ready" hidden>
+  <a id="open">Открыть письмо</a>
+  <button id="copy">Скопировать текст</button>
+  <div id="text"></div>
+</div>
+<p id="empty" hidden>Здесь нет письма. Откройте страницу кнопкой из бота.</p>
+<script>
+// The email is in the part after #, which browsers never send to a server.
+const show = id => { document.getElementById(id).hidden = false; };
+try {
+  const raw = atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
+  const [to, subject, body] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
+  if (typeof to !== "string" || !/^[^\s@?&%,;]+@[^\s@?&%,;]+$/.test(to)) throw 0;
+  const url = "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(body.replace(/\r?\n/g, "\r\n"));
+  document.getElementById("open").href = url;
+  document.getElementById("text").textContent = to + "\n" + subject + "\n\n" + body;
+  document.getElementById("copy").onclick = async e => {
+    await navigator.clipboard.writeText(body);
+    e.target.textContent = "Скопировано";
+  };
+  show("ready");
+} catch { show("empty"); }
+</script>
+</body>
+</html>
