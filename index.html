@@ -2,52 +2,123 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191a1c" media="(prefers-color-scheme: dark)">
 <title>Письмо</title>
 <style>
-:root { color-scheme: light dark; }
-body { font: 17px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 24px 16px; }
-a, button { display: block; box-sizing: border-box; width: 100%; padding: 14px; margin: 0 0 12px; border-radius: 10px;
-  font: inherit; text-align: center; cursor: pointer; }
-a { background: #1769aa; color: #fff; text-decoration: none; font-weight: 600; }
-button, a.second { background: none; color: inherit; border: 1px solid #8888; font-weight: 400; }
-[hidden] { display: none; }
-#text { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 24px; }
+:root { color-scheme: light dark; --paper: #fff; --ink: #1c1d1f; --muted: #6a6d73; --line: #1c1d1f1a; --press: #1c1d1f0f;
+  --accent: #1f5fa8; --on-accent: #fff; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #191a1c; --ink: #ececed; --muted: #9b9ea4; --line: #ececed1f; --press: #ececed14; --accent: #8ab8ee; --on-accent: #10202f; }
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+main { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; max-width: 600px; margin: 0 auto; }
+.row { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--line); }
+.row > div { flex: 1; min-width: 0; padding: 4px 0; }
+.label { display: block; font-size: 14px; line-height: 20px; color: var(--muted); }
+.value { overflow-wrap: anywhere; }
+#subject { font-weight: 600; }
+.text { border: 0; padding-bottom: 0; }
+#body { flex: 1; padding: 0 20px 32px; white-space: pre-wrap; overflow-wrap: anywhere; }
+button { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
+button:active { background: var(--press); }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.done svg.copy, button:not(.done) svg.check { display: none; }
+.done { color: var(--ink); }
+footer { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; background: var(--paper); border-top: 1px solid var(--line);
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+footer a { flex: 1 1 180px; padding: 12px 16px; border-radius: 10px; text-align: center; text-decoration: none; font-weight: 600;
+  background: var(--accent); color: var(--on-accent); }
+footer a.second { background: none; color: var(--ink); font-weight: 400; box-shadow: inset 0 0 0 1px var(--line); }
+footer a:active { opacity: .85; }
+#note { flex: 1 0 100%; font-size: 15px; color: var(--muted); }
+#note:empty { display: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#empty { margin: auto; padding: 20px; text-align: center; color: var(--muted); }
+#empty strong { display: block; color: var(--ink); font-weight: 600; }
+@media (hover: hover) { button:hover { background: var(--press); } }
+@media (min-width: 640px) { main { border-inline: 1px solid var(--line); } }
 </style>
 </head>
 <body>
-<div id="ready" hidden>
-  <a id="open">Открыть письмо</a>
-  <a id="gmail" class="second" target="_blank" rel="noopener" hidden>Открыть в Gmail</a>
-  <button id="copy">Скопировать текст</button>
-  <button id="address">Скопировать адрес</button>
-  <div id="text"></div>
-</div>
-<p id="empty" hidden>Здесь нет письма. Откройте страницу кнопкой из бота.</p>
+<svg hidden>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+</svg>
+<main id="ready" hidden>
+  <div class="row">
+    <div><span class="label">Кому</span><span class="value" id="to"></span></div>
+    <button data-copy="to" aria-label="Скопировать адрес"><svg class="copy"><use href="#i-copy"/></svg><svg class="check"><use href="#i-check"/></svg></button>
+  </div>
+  <div class="row">
+    <div><span class="label">Тема</span><span class="value" id="subject"></span></div>
+    <button data-copy="subject" aria-label="Скопировать тему"><svg class="copy"><use href="#i-copy"/></svg><svg class="check"><use href="#i-check"/></svg></button>
+  </div>
+  <div class="row text">
+    <div><span class="label">Текст</span></div>
+    <button data-copy="body" aria-label="Скопировать текст"><svg class="copy"><use href="#i-copy"/></svg><svg class="check"><use href="#i-check"/></svg></button>
+  </div>
+  <div id="body"></div>
+  <footer>
+    <p id="note" role="status"></p>
+    <a id="open">Открыть в почте</a>
+    <a id="gmail" class="second" target="_blank" rel="noopener" hidden>Открыть в Gmail</a>
+  </footer>
+</main>
+<main id="none" hidden><p id="empty"><strong>Здесь пока нет письма</strong>Нажмите «Написать письмо» в боте</p></main>
 <script>
 // The email is in the part after #, which browsers never send to a server.
-const show = id => { document.getElementById(id).hidden = false; };
+const $ = id => document.getElementById(id);
 try {
   const raw = atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
   const [to, subject, body] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
   if (typeof to !== "string" || !/^[^\s@?&%,;]+@[^\s@?&%,;]+$/.test(to)) throw 0;
-  const url = "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) +
+  const letter = { to, subject, body };
+  for (const id in letter) $(id).textContent = letter[id];
+  $("subject").lang = $("body").lang = /[а-яё]/i.test(body) ? "ru" : "de";
+  $("open").href = "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) +
     "&body=" + encodeURIComponent(body.replace(/\r?\n/g, "\r\n"));
-  document.getElementById("open").href = url;
   // On a phone this address does not fill the email, so only computers see it.
-  document.getElementById("gmail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) +
+  $("gmail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) +
     "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) show("gmail");
-  document.getElementById("text").textContent = to + "\n" + subject + "\n\n" + body;
-  for (const [id, value] of [["copy", body], ["address", to]])
-    document.getElementById(id).onclick = async e => {
-      await navigator.clipboard.writeText(value);
-      e.target.textContent = "Скопировано";
+  const computer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  $("gmail").hidden = !computer;
+  for (const b of document.querySelectorAll("[data-copy]"))
+    b.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(letter[b.dataset.copy]);
+      } catch {  // no clipboard access: select the text, so that it can be copied by hand
+        getSelection().selectAllChildren($(b.dataset.copy));
+        $("note").textContent = "Текст выделен, скопируйте его через меню";
+        return;
+      }
+      b.classList.add("done");
+      $("note").textContent = "Скопировано";
+      setTimeout(() => { b.classList.remove("done"); $("note").textContent = ""; }, 2000);
     };
-  show("ready");
-} catch { show("empty"); }
+  // Without a mail app nothing happens on the click, so say what to do then.
+  $("open").onclick = () => {
+    let left = false;
+    addEventListener("blur", () => { left = true; }, { once: true });
+    setTimeout(() => {
+      if (!left && !document.hidden) $("note").textContent = "Почта не открылась? Скопируйте адрес, тему и текст значками справа";
+    }, 2000);
+  };
+  $("ready").hidden = false;
+  // A phone opens its mail app at once, one time per email. If the browser blocks it, the button does the same.
+  if (!computer && !sessionStorage.getItem(location.hash)) {
+    sessionStorage.setItem(location.hash, "1");
+    setTimeout(() => { location.href = $("open").href; }, 400);
+  }
+} catch { if ($("ready").hidden) $("none").hidden = false; }
+// The bot can open another email in the same tab.
+addEventListener("hashchange", () => location.reload());
 </script>
 </body>
 </html>
