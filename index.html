@@ -77,7 +77,13 @@ footer a:active { opacity: .85; }
 const $ = id => document.getElementById(id);
 try {
   const raw = atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
-  const [to, subject, body] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
+  const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
+  if (typeof data === "string") {  // not an email but a business to look up
+    document.title = "Карта";
+    location.replace("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(data));
+    throw $("none").remove();
+  }
+  const [to, subject, body] = data;
   if (typeof to !== "string" || !/^[^\s@?&%,;]+@[^\s@?&%,;]+$/.test(to)) throw 0;
   const letter = { to, subject, body };
   for (const id in letter) $(id).textContent = letter[id];
@@ -116,7 +122,7 @@ try {
     sessionStorage.setItem(location.hash, "1");
     setTimeout(() => { location.href = $("open").href; }, 400);
   }
-} catch { if ($("ready").hidden) $("none").hidden = false; }
+} catch { if ($("ready").hidden && $("none")) $("none").hidden = false; }
 // The bot can open another email in the same tab.
 addEventListener("hashchange", () => location.reload());
 </script>
